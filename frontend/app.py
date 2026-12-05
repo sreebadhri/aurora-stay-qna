@@ -71,8 +71,14 @@ st.write("Ask a question about Aurora Stays policies.")
 response_type = st.radio(
     "Response mode",
     ["Answer only", "Answer + Relevant Chunks"],
+    index=1,  # default to showing the sources behind the answer
     horizontal=True
 )
+
+
+def md_safe(text):
+    """Escape $ so Streamlit does not render dollar amounts as LaTeX math."""
+    return str(text).replace("$", "\\$")
 
 
 # ---------------------------------------------------------
@@ -125,18 +131,18 @@ if st.button("Submit", type="primary"):
                 if response_type == "Answer only":
 
                     st.subheader("Answer")
-                    st.write(result["answer"])
+                    st.write(md_safe(result["answer"]))
 
                 # -- Answer + Relevant Chunks -------------------
                 else:
 
                     st.subheader("Answer")
-                    st.write(result["answer"])
+                    st.write(md_safe(result["answer"]))
 
                     st.subheader("Relevant Chunks")
                     for i, chunk in enumerate(result["relevant_chunks"], start=1):
                         with st.expander(f"Chunk {i}"):
-                            st.write(chunk)
+                            st.text(chunk)  # plain text: no markdown headings or $-as-math in source excerpts
 
             else:
                 st.error(
